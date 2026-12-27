@@ -226,25 +226,37 @@ async function salin(){
 }
 
 async function bagikan(){
- const teks=document.getElementById("pesan").value;
+ const teks=document.getElementById("pesan").value.trim();
+
+ if(!teks){
+  alert("Teks status masih kosong.");
+  return;
+ }
+
+ if(!selectedFile){
+  alert("Pilih foto terlebih dahulu.");
+  return;
+ }
+
  try{
- if(selectedFile && navigator.canShare &&
- navigator.canShare({files:[selectedFile]})){
- await navigator.share({
- title:"Status Bucin ❤️",
- text:teks,
- files:[selectedFile]
- });
- }else if(selectedFile){
- alert("Berbagi media belum didukung browser ini. Silakan pilih media melalui galeri WhatsApp dan salin teks secara terpisah.");
- }else{
- await navigator.clipboard.writeText(teks);
- window.open("https://wa.me/?text="+encodeURIComponent(teks),"_blank");
- }
+  const data={
+   title:"Status Bucin",
+   text:teks,
+   files:[selectedFile]
+  };
+
+  if(!navigator.share || !navigator.canShare ||
+     !navigator.canShare({files:[selectedFile]})){
+   alert("Browser tidak mendukung berbagi foto dan teks sekaligus.");
+   return;
+  }
+
+  await navigator.share(data);
+
  }catch(e){
- if(e.name!=="AbortError"){
- alert("Berbagi dibatalkan atau tidak didukung.");
- }
+  if(e.name!=="AbortError"){
+   alert("Gagal membagikan foto dan teks. Coba kembali.");
+  }
  }
 }
 
