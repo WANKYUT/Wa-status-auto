@@ -229,7 +229,7 @@ async function bagikan(){
  const teks=document.getElementById("pesan").value.trim();
 
  if(!teks){
-  alert("Teks status masih kosong.");
+  alert("Tulis status terlebih dahulu.");
   return;
  }
 
@@ -239,23 +239,24 @@ async function bagikan(){
  }
 
  try{
-  const data={
-   title:"Status Bucin",
-   text:teks,
-   files:[selectedFile]
-  };
+  await navigator.clipboard.writeText(teks);
 
   if(!navigator.share || !navigator.canShare ||
      !navigator.canShare({files:[selectedFile]})){
-   alert("Browser tidak mendukung berbagi foto dan teks sekaligus.");
+   alert("Teks sudah disalin. Browser belum mendukung berbagi foto.");
    return;
   }
 
-  await navigator.share(data);
+  await navigator.share({
+   title:"Status Bucin",
+   files:[selectedFile]
+  });
+
+  alert("Teks sudah disalin. Jika perlu, tempel teks di WhatsApp ❤️");
 
  }catch(e){
   if(e.name!=="AbortError"){
-   alert("Gagal membagikan foto dan teks. Coba kembali.");
+   alert("Gagal berbagi. Teks mungkin sudah tersalin.");
   }
  }
 }
