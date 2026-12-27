@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>wankyutt</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:linear-gradient(135deg,#190d20,#60264e,#b65c87);
+}
+.container{max-width:550px;margin:auto}
+header{text-align:center;padding:22px 5px}
+header h1{color:#ffd4e9}
+.card{
+ background:#ffffff18;
+ border:1px solid #ffffff35;
+ padding:18px;border-radius:18px;
+ margin-bottom:16px;
+}
+label{display:block;margin:13px 0 7px}
+select,textarea,input{
+ width:100%;padding:13px;
+ border:0;border-radius:10px;
+ font-size:15px;background:white;color:#333;
+}
+textarea{min-height:110px;resize:vertical}
+button{
+ width:100%;padding:14px;
+ border:0;border-radius:10px;
+ margin-top:12px;font-weight:bold;
+ font-size:15px;background:#ffb7d5;
+ color:#461b37;
+}
+.secondary{background:white}
+#preview{
+ background:white;color:#49213c;
+ padding:15px;border-radius:12px;
+ min-height:65px;white-space:pre-wrap;
+ line-height:1.6;
+}
+#mediaPreview{
+ width:100%;margin-top:12px;
+ border-radius:12px;display:none;
+ max-height:350px;object-fit:contain;
+ background:#190d20;
+}
+.small{text-align:center;font-size:12px;color:#f8dce9}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>♡ HAI SAYANG ♡</h1>
+<p>coba dong sampaikan perasaan kamu saat ini lewat setatus ini💌</p>
+</header>
+
+<div class="card">
+<h3>💕 Buat Status Bucin</h3>
+<label>pilih kategorinya di sini</label>
+<select id="kategori">
+<option value="romantis">Romantis</option>
+<option value="kangen">Kangen</option>
+<option value="ldr">LDR</option>
+<option value="anniversary">Anniversary</option>
+<option value="sedih">Cinta dan rindu</option>
+</select>
+<button onclick="buatKata()">✨ tekan di sini untuk memunculkan teks</button>
+
+<label>Tulis atau edit status</label>
+<textarea id="pesan" placeholder="Tuliskan pesan cintamu..."></textarea>
+</div>
+
+<div class="card">
+<h3>📸 Upload Foto atau Video</h3>
+<p class="small">Pilih media bebas dari galeri HP kamu.</p>
+
+<input type="file" id="media"
+accept="image/*,video/*">
+
+<img id="imagePreview" 
+style="display:none;width:100%;margin-top:12px;border-radius:12px">
+
+<video id="videoPreview"
+controls playsinline
+style="display:none;width:100%;margin-top:12px;border-radius:12px">
+</video>
+
+<button class="secondary" onclick="hapusMedia()">
+Hapus Media
+</button>
+</div>
+
+<div class="card">
+<h3>💌 Pratinjau Status</h3>
+<div id="preview">Status kamu akan muncul di sini...</div>
+<button onclick="preview()">Perbarui Pratinjau</button>
+<button onclick="salin()">Salin Teks</button>
+<button onclick="bagikan()">Bagikan ke WhatsApp</button>
+<p class="small">Pilih Status Saya jika tersedia di menu berbagi WhatsApp, lalu konfirmasi posting.</p>
+</div>
+
+<div class="card">
+<h3>📅 Jadwal Status</h3>
+<label>Tanggal dan waktu</label>
+<input type="datetime-local" id="jadwal">
+<button onclick="simpanJadwal()">Simpan Jadwal</button>
+<p id="hasilJadwal" class="small"></p>
+</div>
+
+<p class="small">Made with van ❤️ ven </p>
+</div>
+
+<script>
+const kata={
+romantis:[
+"Aku tidak mencari yang sempurna, aku hanya ingin seseorang yang selalu memilihku setiap hari. ❤️",
+"Di antara banyaknya manusia, hatiku tetap memilih satu nama: kamu. 💕",
+"Kalau rumah adalah tempat ternyaman, maka kamu adalah tempat hatiku pulang."
+],
+kangen:[
+"Jarak boleh memisahkan kita, tapi tidak pernah bisa mengurangi rasa rinduku. 🥺",
+"Ada satu nama yang selalu hadir di pikiranku.",
+"Seandainya rindu bisa dikirim, mungkin setiap detik kamu sudah menerima pesanku."
+],
+ldr:[
+"Kita mungkin berjauhan, tetapi tujuan hati kita tetap sama. ❤️",
+"Jarak hanya menguji seberapa kuat dua hati saling menjaga.",
+"Aku menunggu hari ketika tidak perlu lagi mengucapkan selamat malam lewat layar."
+],
+anniversary:[
+"Terima kasih sudah menjadi bagian dari cerita hidupku. Semoga kita terus bersama. ❤️",
+"Setiap hari bersamamu adalah cerita yang ingin terus aku ulang.",
+"Semoga perjalanan kita masih panjang dan dipenuhi kebahagiaan."
+],
+sedih:[
+"Aku tidak meminta banyak, hanya ingin tetap menjadi seseorang yang berarti bagimu.",
+"Kadang yang paling dirindukan adalah percakapan sederhana dengan seseorang yang spesial.",
+"Aku masih menyimpan banyak cerita yang ingin aku ceritakan kepadamu."
+]
+};
+
+let selectedFile=null;
+let mediaURL=null;
+
+function buatKata(){
+ const arr=kata[document.getElementById("kategori").value];
+ document.getElementById("pesan").value=
+ arr[Math.floor(Math.random()*arr.length)];
+ preview();
+}
+
+function preview(){
+ document.getElementById("preview").textContent=
+ document.getElementById("pesan").value||"Status masih kosong...";
+}
+
+document.getElementById("media").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/") &&
+ !file.type.startsWith("video/")){
+ alert("Pilih foto atau video.");
+ this.value="";
+ return;
+ }
+
+ if(file.size>50*1024*1024){
+ alert("Ukuran maksimal media adalah 50 MB.");
+ this.value="";
+ return;
+ }
+
+ hapusURL();
+ selectedFile=file;
+ mediaURL=URL.createObjectURL(file);
+
+ const img=document.getElementById("imagePreview");
+ const vid=document.getElementById("videoPreview");
+
+ img.style.display="none";
+ vid.style.display="none";
+ vid.pause();
+
+ if(file.type.startsWith("image/")){
+ img.src=mediaURL;
+ img.style.display="block";
+ }else{
+ vid.src=mediaURL;
+ vid.style.display="block";
+ }
+});
+
+function hapusURL(){
+ if(mediaURL){
+ URL.revokeObjectURL(mediaURL);
+ mediaURL=null;
+ }
+}
+
+function hapusMedia(){
+ hapusURL();
+ selectedFile=null;
+ document.getElementById("media").value="";
+ document.getElementById("imagePreview").style.display="none";
+ document.getElementById("videoPreview").style.display="none";
+ document.getElementById("videoPreview").pause();
+}
+
+async function salin(){
+ const teks=document.getElementById("pesan").value;
+ if(!teks)return alert("Tulis status terlebih dahulu.");
+ try{
+ await navigator.clipboard.writeText(teks);
+ alert("Teks berhasil disalin ❤️");
+ }catch(e){
+ alert("Salin teks secara manual.");
+ }
+}
+
+async function bagikan(){
+ const teks=document.getElementById("pesan").value;
+ try{
+ if(selectedFile && navigator.canShare &&
+ navigator.canShare({files:[selectedFile]})){
+ await navigator.share({
+ title:"Status Bucin ❤️",
+ text:teks,
+ files:[selectedFile]
+ });
+ }else if(selectedFile){
+ alert("Berbagi media belum didukung browser ini. Silakan pilih media melalui galeri WhatsApp dan salin teks secara terpisah.");
+ }else{
+ await navigator.clipboard.writeText(teks);
+ window.open("https://wa.me/?text="+encodeURIComponent(teks),"_blank");
+ }
+ }catch(e){
+ if(e.name!=="AbortError"){
+ alert("Berbagi dibatalkan atau tidak didukung.");
+ }
+ }
+}
+
+function simpanJadwal(){
+ const waktu=document.getElementById("jadwal").value;
+ if(!waktu)return alert("Pilih tanggal dan waktu.");
+ const tanggal=new Date(waktu);
+ if(tanggal<=new Date())return alert("Pilih waktu mendatang.");
+
+ localStorage.setItem("jadwalBucin",waktu);
+ document.getElementById("hasilJadwal").textContent=
+ "Jadwal tersimpan: "+tanggal.toLocaleString("id-ID")+
+ ". Pengingat belum berjalan di latar belakang.";
+ alert("Jadwal berhasil disimpan ❤️");
+}
+
+const tersimpan=localStorage.getItem("jadwalBucin");
+if(tersimpan){
+ document.getElementById("jadwal").value=tersimpan;
+ document.getElementById("hasilJadwal").textContent=
+ "Jadwal tersimpan: "+new Date(tersimpan).toLocaleString("id-ID");
+}
+</script>
+</body>
+</html>
+
